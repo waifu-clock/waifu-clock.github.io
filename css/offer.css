@@ -249,3 +249,13 @@
     transition: none;
   }
 }
+
+/* Keep the regular card safe even when scripts are unavailable. */
+#offer [hidden] { display: none !important; }
+.offer-countdown { margin: 0 0 24px; max-width: 340px; }
+.offer-countdown > p { color: var(--pink); font: 10px 'DM Mono', monospace; letter-spacing: .12em; margin: 0 0 10px; }
+.offer-countdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.offer-countdown-grid > span { display: grid; gap: 5px; text-align: center; padding: 10px 3px; border: 1px solid var(--line); background: #ffffff08; }
+.offer-countdown-grid b { color: var(--ink); font: 500 clamp(18px, 3vw, 27px) 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
+.offer-countdown-grid small, .offer-countdown > small { color: var(--muted); font: 10px 'DM Mono', monospace; }
+.offer-countdown > small { display: block; margin-top: 9px; }
