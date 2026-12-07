@@ -1,3 +1,52 @@
+// Offer deadline is configured on #offer; copy the exact offset-aware end time from Play Console.
+(() => {
+  const offer = document.querySelector('#offer[data-offer-deadline]');
+  if (!offer) return;
+  const raw = offer.dataset.offerDeadline;
+  const deadline = /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? Date.parse(raw) : NaN;
+  const promo = [...offer.querySelectorAll('[data-offer-only]')];
+  const regular = [...offer.querySelectorAll('[data-regular-only]')];
+  const fields = ['days', 'hours', 'minutes', 'seconds'].map(key => offer.querySelector('[data-count="' + key + '"]'));
+  const end = offer.querySelector('[data-offer-end]');
+  const hero = document.querySelector('[data-offer-hero]');
+  const nav = document.querySelector('[data-offer-nav]');
+  let timer;
+  let previous;
+  let expired = false;
+
+  if (Number.isFinite(deadline)) {
+    end.dateTime = raw;
+    end.textContent = new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata'
+    }).format(new Date(deadline)) + ' IST';
+  }
+
+  function tick() {
+    clearTimeout(timer);
+    const remaining = deadline - Date.now();
+    if (!(remaining > 0)) expired = true;
+    const active = !expired && Number.isFinite(deadline);
+    if (active !== previous) {
+      previous = active;
+      promo.forEach(node => { node.hidden = !active; });
+      regular.forEach(node => { node.hidden = active; });
+      offer.querySelector('[data-offer-eyebrow]').textContent = active ? 'A REI special offer' : 'REI Theme Engine';
+      offer.querySelector('[data-offer-title]').textContent = active ? 'for less.' : 'your way.';
+      offer.querySelector('[data-offer-description]').textContent = active ? 'Make REI part of your everyday setup at a special price.' : 'Make REI part of your everyday setup. Explore clocks, AOD and creative customization.';
+      if (nav) nav.textContent = active ? 'Offer' : 'Download';
+      if (hero) hero.firstChild.nodeValue = active ? 'View REI offer ' : 'Get REI ';
+    }
+    if (!active) return;
+    const total = Math.ceil(remaining / 1000);
+    const values = [Math.floor(total / 86400), Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60];
+    fields.forEach((node, i) => { node.textContent = String(values[i]).padStart(2, '0'); });
+    timer = setTimeout(tick, Math.min(remaining, remaining % 1000 || 1000));
+  }
+  tick();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  window.addEventListener('pageshow', tick);
+})();
+
 (() => {
   const timeElement = document.getElementById('hero-clock-time');
   const dateElement = document.getElementById('hero-clock-date');
