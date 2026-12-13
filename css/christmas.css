@@ -181,7 +181,8 @@ html:has(.christmas-welcome[open]) {
 }
 
 .christmas-skip:focus-visible,
-.christmas-button:focus-visible {
+.christmas-button:focus-visible,
+.christmas-box-trigger:focus-visible {
   outline: 2px solid #ffd496;
   outline-offset: 4px;
 }
@@ -193,6 +194,28 @@ html:has(.christmas-welcome[open]) {
   height: clamp(360px, 70svh, 640px);
   min-width: 0;
   place-items: center;
+}
+
+.christmas-box-trigger {
+  position: absolute;
+  z-index: 1;
+  top: 33%;
+  left: 50%;
+  height: 64%;
+  max-width: 100%;
+  aspect-ratio: 1.16;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 24px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: #ffd49633;
+}
+
+.christmas-box-trigger[aria-disabled="true"] {
+  cursor: progress;
 }
 
 .christmas-stage canvas {

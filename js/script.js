@@ -78,6 +78,7 @@ function showChristmasWelcome(dates, campaign) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = dialog.querySelector('.christmas-stage');
   const openButton = dialog.querySelector('[data-gift-open]');
+  const boxButton = stage.querySelector('[data-gift-box]');
   const actions = dialog.querySelector('[data-gift-actions]');
   const offerLink = dialog.querySelector('[data-gift-offer]');
   let gift;
@@ -103,9 +104,10 @@ function showChristmasWelcome(dates, campaign) {
   function revealGift() {
     if ('leaving' in dialog.dataset || dialog.dataset.giftState !== 'opening') return;
     clearTimeout(revealTimer);
-    const shouldFocusOffer = document.activeElement === openButton;
+    const shouldFocusOffer = [openButton, boxButton].includes(document.activeElement);
     dialog.dataset.giftState = 'opened';
     openButton.hidden = true;
+    boxButton.hidden = true;
     actions.hidden = false;
     if (shouldFocusOffer) offerLink.focus({ preventScroll: true });
   }
@@ -122,16 +124,19 @@ function showChristmasWelcome(dates, campaign) {
     gift.open(revealGift);
   }
 
-  openButton.addEventListener('click', () => {
+  function openGift() {
     if ('leaving' in dialog.dataset || dialog.dataset.giftState !== 'wrapped') return;
     dialog.dataset.giftState = 'opening';
     openButton.setAttribute('aria-disabled', 'true');
+    boxButton.setAttribute('aria-disabled', 'true');
     openButton.textContent = 'Opening gift…';
     if (gift) animateGift();
     else if (loadingGift) revealTimer = setTimeout(revealGift, 900);
     else revealGift();
-  });
+  }
 
+  openButton.addEventListener('click', openGift);
+  boxButton.addEventListener('click', openGift);
   dialog.querySelector('.christmas-skip').addEventListener('click', dismiss);
   dialog.querySelector('[data-gift-continue]').addEventListener('click', dismiss);
   dialog.addEventListener('cancel', event => {
@@ -140,7 +145,7 @@ function showChristmasWelcome(dates, campaign) {
   });
 
   if (loadingGift) {
-    import('./christmas-gift.js?v=20261214-gift').then(({ createChristmasGift }) => {
+    import('./christmas-gift.js?v=20261214-tap').then(({ createChristmasGift }) => {
       if ('leaving' in dialog.dataset || dialog.dataset.giftState === 'opened') return;
       gift = createChristmasGift(stage, useStill);
     }).catch(() => {

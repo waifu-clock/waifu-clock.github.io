@@ -239,6 +239,7 @@ function disposeScene(scene) {
 
 export function createChristmasGift(stage, onContextLost) {
   const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) return;
 
