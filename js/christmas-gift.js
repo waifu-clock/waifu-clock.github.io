@@ -237,7 +237,7 @@ function disposeScene(scene) {
   for (const item of resources) item?.dispose();
 }
 
-export function playChristmasGift(stage, onComplete) {
+export function createChristmasGift(stage, onContextLost) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) return;
@@ -296,12 +296,9 @@ export function playChristmasGift(stage, onComplete) {
   gift.add(innerGlow);
   const sparkleAt = makeSparkles(scene);
 
-  const icon = stage.querySelector('.christmas-fallback');
+  const icon = new Image();
   const iconMap = new Texture(icon);
   iconMap.colorSpace = SRGBColorSpace;
-  const onIconLoad = () => { iconMap.needsUpdate = true; };
-  if (icon.complete && icon.naturalWidth) onIconLoad();
-  else icon.addEventListener('load', onIconLoad, { once: true });
   const iconMask = texture(128, (ctx, size) => {
     ctx.fillStyle = '#fff';
     ctx.beginPath();
@@ -314,25 +311,12 @@ export function playChristmasGift(stage, onComplete) {
   reveal.renderOrder = 2;
   scene.add(reveal);
 
-  function resize() {
-    const { clientWidth: width, clientHeight: height } = stage;
-    if (!width || !height) return;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-  }
-
-  const observer = new ResizeObserver(resize);
-  stage.append(canvas);
-  stage.dataset.model = '';
-  resize();
-  observer.observe(stage);
-
-  let begin;
+  let pose = 0;
   let frame;
-  let disposed = false;
-  function draw(now) {
-    const time = begin === undefined ? 0 : (now - begin) / 1000;
+  const duration = 2.65;
+
+  function renderAt(time) {
+    pose = time;
     const open = smooth((time - .44) / 1.09);
     const unveil = smooth((time - .91) / .67);
     const angle = .48 + .22 * smooth(time / 2.6);
@@ -351,24 +335,55 @@ export function playChristmasGift(stage, onComplete) {
     sparkleAt(time);
 
     renderer.render(scene, camera);
-    if (begin === undefined) begin = performance.now();
-    if (time < 3.35) frame = requestAnimationFrame(draw);
-    else onComplete();
   }
 
-  canvas.addEventListener('webglcontextlost', onComplete, { once: true });
-  draw(performance.now());
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = stage;
+    if (!width || !height) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    renderAt(pose);
+  }
 
-  return () => {
-    if (disposed) return;
-    disposed = true;
+  function onIconLoad() {
+    iconMap.needsUpdate = true;
+    renderAt(pose);
+  }
+
+  function open(onComplete) {
+    let begin;
+    function draw(now) {
+      begin ??= now;
+      const time = Math.min((now - begin) / 1000, duration);
+      renderAt(time);
+      if (time < duration) frame = requestAnimationFrame(draw);
+      else onComplete();
+    }
+
+    frame = requestAnimationFrame(draw);
+  }
+
+  const observer = new ResizeObserver(resize);
+  icon.addEventListener('load', onIconLoad, { once: true });
+  canvas.addEventListener('webglcontextlost', onContextLost, { once: true });
+  stage.append(canvas);
+  resize();
+  stage.dataset.model = '';
+  observer.observe(stage);
+  icon.src = stage.dataset.icon;
+
+  function dispose() {
     cancelAnimationFrame(frame);
     observer.disconnect();
     icon.removeEventListener('load', onIconLoad);
-    canvas.removeEventListener('webglcontextlost', onComplete);
+    canvas.removeEventListener('webglcontextlost', onContextLost);
     disposeScene(scene);
+    key.shadow.dispose();
     renderer.dispose();
     canvas.remove();
     delete stage.dataset.model;
-  };
+  }
+
+  return { open, dispose };
 }

@@ -65,10 +65,9 @@
 
 function showChristmasWelcome(dates, campaign) {
   const dialog = document.getElementById('christmas-welcome');
-  if (!dialog?.showModal || matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      (location.hash && location.hash !== '#home')) return;
+  if (!dialog?.showModal || (location.hash && location.hash !== '#home')) return;
 
-  const visitKey = 'rei.christmas-welcome.' + campaign;
+  const visitKey = 'rei.christmas-gift.' + campaign;
   try {
     if (sessionStorage.getItem(visitKey)) return;
     sessionStorage.setItem(visitKey, 'seen');
@@ -76,43 +75,83 @@ function showChristmasWelcome(dates, campaign) {
     // The welcome still works when storage is unavailable.
   }
 
-  dialog.querySelector('[data-christmas-dates]').textContent = dates;
-  dialog.showModal();
-  const started = performance.now();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = dialog.querySelector('.christmas-stage');
-  let stopGift;
-  let leaving = false;
-  let fallbackEnd = setTimeout(dismiss, 4300);
+  const openButton = dialog.querySelector('[data-gift-open]');
+  const actions = dialog.querySelector('[data-gift-actions]');
+  const offerLink = dialog.querySelector('[data-gift-offer]');
+  let gift;
+  let loadingGift = !reducedMotion;
+  let revealTimer;
+
+  dialog.querySelector('[data-christmas-dates]').textContent = dates;
+  dialog.dataset.giftState = 'wrapped';
+  dialog.showModal();
 
   function dismiss() {
-    if (leaving || !dialog.open) return;
-    leaving = true;
-    clearTimeout(fallbackEnd);
+    if ('leaving' in dialog.dataset || !dialog.open) return;
     dialog.dataset.leaving = '';
-    setTimeout(() => {
-      stopGift?.();
+    clearTimeout(revealTimer);
+    const close = () => {
+      gift?.dispose();
       dialog.close();
-    }, 360);
+    };
+    if (reducedMotion) close();
+    else setTimeout(close, 360);
   }
 
+  function revealGift() {
+    if ('leaving' in dialog.dataset || dialog.dataset.giftState !== 'opening') return;
+    clearTimeout(revealTimer);
+    const shouldFocusOffer = document.activeElement === openButton;
+    dialog.dataset.giftState = 'opened';
+    openButton.hidden = true;
+    actions.hidden = false;
+    if (shouldFocusOffer) offerLink.focus({ preventScroll: true });
+  }
+
+  function useStill() {
+    gift?.dispose();
+    gift = undefined;
+    revealGift();
+  }
+
+  function animateGift() {
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(useStill, 4000);
+    gift.open(revealGift);
+  }
+
+  openButton.addEventListener('click', () => {
+    if ('leaving' in dialog.dataset || dialog.dataset.giftState !== 'wrapped') return;
+    dialog.dataset.giftState = 'opening';
+    openButton.setAttribute('aria-disabled', 'true');
+    openButton.textContent = 'Opening gift…';
+    if (gift) animateGift();
+    else if (loadingGift) revealTimer = setTimeout(revealGift, 900);
+    else revealGift();
+  });
+
   dialog.querySelector('.christmas-skip').addEventListener('click', dismiss);
-  dialog.querySelector('.christmas-sale-link').addEventListener('click', dismiss);
+  dialog.querySelector('[data-gift-continue]').addEventListener('click', dismiss);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     dismiss();
   });
 
-  import('./christmas-gift.js?v=20261214').then(({ playChristmasGift }) => {
-    if (!leaving && dialog.open && performance.now() - started < 1500) {
-      stopGift = playChristmasGift(stage, dismiss);
-      if (stopGift && !leaving) {
-        clearTimeout(fallbackEnd);
-        fallbackEnd = setTimeout(dismiss, 4600);
-      }
-    }
-  }).catch(() => {
-    // The offer and skip button remain available if the 3D scene cannot load.
-  });
+  if (loadingGift) {
+    import('./christmas-gift.js?v=20261214-gift').then(({ createChristmasGift }) => {
+      if ('leaving' in dialog.dataset || dialog.dataset.giftState === 'opened') return;
+      gift = createChristmasGift(stage, useStill);
+    }).catch(() => {
+      // The same gift poses are available as stills without WebGL.
+    }).finally(() => {
+      loadingGift = false;
+      if (dialog.dataset.giftState !== 'opening' || 'leaving' in dialog.dataset) return;
+      if (gift) animateGift();
+      else revealGift();
+    });
+  }
 }
 
 (() => {

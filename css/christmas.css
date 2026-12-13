@@ -36,6 +36,10 @@ html:has(.christmas-welcome[open]) {
   background-color: transparent;
 }
 
+.christmas-welcome [hidden] {
+  display: none;
+}
+
 .christmas-welcome-header {
   position: absolute;
   z-index: 1;
@@ -84,14 +88,20 @@ html:has(.christmas-welcome[open]) {
   min-height: 100svh;
   margin: auto;
   padding: 86px clamp(24px, 5vw, 76px) 32px;
-  grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "copy stage"
+    "controls stage";
   align-items: center;
-  gap: clamp(12px, 3vw, 44px);
+  gap: 24px clamp(12px, 3vw, 44px);
 }
 
 .christmas-copy {
   position: relative;
   z-index: 1;
+  grid-area: copy;
+  align-self: end;
 }
 
 .christmas-dates {
@@ -106,7 +116,7 @@ html:has(.christmas-welcome[open]) {
 }
 
 .christmas-copy h2 {
-  margin: 21px 0 27px;
+  margin: 21px 0 0;
   font-size: clamp(54px, 7vw, 106px);
   font-weight: 700;
   letter-spacing: -.07em;
@@ -117,31 +127,69 @@ html:has(.christmas-welcome[open]) {
   color: #ffd496;
 }
 
-.christmas-sale-link {
-  display: inline-flex;
-  min-height: 45px;
-  align-items: center;
-  gap: 13px;
-  color: #fff4e8;
-  border-bottom: 1px solid #ffd49688;
-  font: 12px 'DM Mono', monospace;
-  text-decoration: none;
+.christmas-controls {
+  z-index: 1;
+  grid-area: controls;
+  align-self: start;
 }
 
-.christmas-sale-link:hover,
-.christmas-sale-link span {
-  color: #ffd496;
+.christmas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.christmas-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 600 15px/1.2 Outfit, sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.christmas-button-primary {
+  color: #2a1421;
+  background: #ffd496;
+  border-color: #ffe7ba;
+  box-shadow: 0 6px 24px #ffab6c28;
+}
+
+.christmas-button-primary:hover {
+  background: #ffe2b3;
+}
+
+.christmas-button-secondary {
+  color: #fff4e8;
+  background: #fff4e80b;
+  border-color: #fff4e847;
+}
+
+.christmas-button-secondary:hover {
+  background: #fff4e81e;
+}
+
+.christmas-button[aria-disabled="true"] {
+  cursor: progress;
 }
 
 .christmas-skip:focus-visible,
-.christmas-sale-link:focus-visible {
+.christmas-button:focus-visible {
   outline: 2px solid #ffd496;
-  outline-offset: 5px;
+  outline-offset: 4px;
 }
 
 .christmas-stage {
   position: relative;
   display: grid;
+  grid-area: stage;
   height: clamp(360px, 70svh, 640px);
   min-width: 0;
   place-items: center;
@@ -156,15 +204,21 @@ html:has(.christmas-welcome[open]) {
 }
 
 .christmas-fallback {
-  width: 112px;
-  height: 112px;
-  border-radius: 26px;
-  box-shadow: 0 20px 78px #ffb27642;
-  transition: opacity .2s ease;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
+.christmas-fallback-opened,
+.christmas-welcome[data-gift-state="opened"] .christmas-fallback-wrapped,
 .christmas-stage[data-model] .christmas-fallback {
-  opacity: 0;
+  visibility: hidden;
+}
+
+.christmas-welcome[data-gift-state="opened"] .christmas-stage:not([data-model]) .christmas-fallback-opened {
+  visibility: visible;
 }
 
 @media (max-width: 700px) {
@@ -175,30 +229,59 @@ html:has(.christmas-welcome[open]) {
   .christmas-welcome-inner {
     min-height: 0;
     padding-top: 92px;
-    padding-bottom: max(15px, env(safe-area-inset-bottom));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 0;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "copy"
+      "stage"
+      "controls";
+    align-content: center;
+    gap: 8px;
     text-align: center;
   }
 
   .christmas-copy h2 {
-    margin: 15px 0 10px;
-    font-size: clamp(50px, 12vw, 70px);
+    margin: 15px 0 0;
+    font-size: clamp(39px, 12vw, 70px);
   }
 
   .christmas-copy h2 br { display: none; }
 
   .christmas-stage {
-    height: clamp(230px, 53svh, 440px);
+    height: clamp(190px, 50svh, 420px);
     margin-inline: -10px;
+  }
+
+  .christmas-actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .christmas-welcome-inner {
+    padding-inline: 18px;
+  }
+
+  .christmas-actions {
+    gap: 8px;
+  }
+
+  .christmas-button {
+    padding-inline: 13px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 650px) {
+  .christmas-stage {
+    height: clamp(175px, 46svh, 285px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .christmas-welcome,
-  .christmas-welcome::backdrop,
-  .christmas-fallback {
+  .christmas-welcome::backdrop {
     transition: none;
   }
 }
