@@ -1,51 +1,119 @@
-// Offer deadline is configured on #offer; copy the exact offset-aware end time from Play Console.
+// Match the Christmas Sale window configured on #offer to the Google Play schedule.
 (() => {
-  const offer = document.querySelector('#offer[data-offer-deadline]');
+  const offer = document.querySelector('#offer[data-sale-start][data-offer-deadline]');
   if (!offer) return;
-  const raw = offer.dataset.offerDeadline;
-  const deadline = /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? Date.parse(raw) : NaN;
-  const promo = [...offer.querySelectorAll('[data-offer-only]')];
-  const regular = [...offer.querySelectorAll('[data-regular-only]')];
+
+  const parseDate = value => /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? Date.parse(value) : NaN;
+  const start = parseDate(offer.dataset.saleStart);
+  const deadline = parseDate(offer.dataset.offerDeadline);
+  if (!Number.isFinite(start) || !Number.isFinite(deadline) || start >= deadline) return;
+
+  const zone = { timeZone: 'Asia/Kolkata' };
+  const startDay = new Intl.DateTimeFormat('en-GB', { ...zone, day: 'numeric' }).format(start);
+  const lastDay = new Intl.DateTimeFormat('en-GB', { ...zone, day: 'numeric', month: 'long' }).format(deadline - 1);
+  const dates = startDay + '–' + lastDay + ' · IST';
+  const startsOn = new Intl.DateTimeFormat('en-GB', { ...zone, day: 'numeric', month: 'long' }).format(start);
+  const onlyOnSale = offer.querySelectorAll('[data-offer-only]');
+  const salePeriod = offer.querySelectorAll('[data-sale-period]');
+  const regular = offer.querySelectorAll('[data-regular-only]');
   const fields = ['days', 'hours', 'minutes', 'seconds'].map(key => offer.querySelector('[data-count="' + key + '"]'));
-  const end = offer.querySelector('[data-offer-end]');
   const hero = document.querySelector('[data-offer-hero]');
   const nav = document.querySelector('[data-offer-nav]');
   let timer;
-  let previous;
-  let expired = false;
 
-  if (Number.isFinite(deadline)) {
-    end.dateTime = raw;
-    end.textContent = new Intl.DateTimeFormat('en-GB', {
-      dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata'
-    }).format(new Date(deadline)) + ' IST';
-  }
+  offer.querySelectorAll('[data-offer-dates]').forEach(node => { node.textContent = dates; });
 
   function tick() {
     clearTimeout(timer);
-    const remaining = deadline - Date.now();
-    if (!(remaining > 0)) expired = true;
-    const active = !expired && Number.isFinite(deadline);
-    if (active !== previous) {
-      previous = active;
-      promo.forEach(node => { node.hidden = !active; });
-      regular.forEach(node => { node.hidden = active; });
-      offer.querySelector('[data-offer-eyebrow]').textContent = active ? 'A REI special offer' : 'REI Theme Engine';
-      offer.querySelector('[data-offer-title]').textContent = active ? 'for less.' : 'your way.';
-      offer.querySelector('[data-offer-description]').textContent = active ? 'Make REI part of your everyday setup at a special price.' : 'Make REI part of your everyday setup. Explore clocks, AOD and creative customization.';
-      if (nav) nav.textContent = active ? 'Offer' : 'Download';
-      if (hero) hero.firstChild.nodeValue = active ? 'View REI offer ' : 'Get REI ';
+    const now = Date.now();
+    const state = now < start ? 'upcoming' : now < deadline ? 'active' : 'regular';
+    const active = state === 'active';
+    const seasonal = state !== 'regular';
+    if (offer.dataset.saleState !== state) {
+      offer.dataset.saleState = state;
+      onlyOnSale.forEach(node => { node.hidden = !active; });
+      salePeriod.forEach(node => { node.hidden = !seasonal; });
+      regular.forEach(node => { node.hidden = seasonal; });
+      offer.querySelector('[data-offer-heading]').textContent = seasonal ? 'Christmas' : 'Your lockscreen,';
+      offer.querySelector('[data-offer-title]').textContent = seasonal ? 'sale.' : 'your way.';
+      offer.querySelector('[data-offer-description]').textContent = active
+        ? 'Unwrap the holiday offer for REI Theme Engine on Google Play.'
+        : seasonal
+          ? 'The holiday offer starts ' + startsOn + ' on Google Play.'
+          : 'Make REI part of your everyday setup. Explore clocks, AOD and creative customization.';
+      offer.querySelector('[data-offer-cta]').textContent = active ? 'Reveal price on Google Play' : 'Get REI on Google Play';
+      if (nav) nav.textContent = seasonal ? 'Christmas Sale' : 'Download';
+      if (hero) hero.firstChild.nodeValue = seasonal ? 'Christmas Sale ' : 'Get REI ';
     }
-    if (!active) return;
-    const total = Math.ceil(remaining / 1000);
-    const values = [Math.floor(total / 86400), Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60];
-    fields.forEach((node, i) => { node.textContent = String(values[i]).padStart(2, '0'); });
-    timer = setTimeout(tick, Math.min(remaining, remaining % 1000 || 1000));
+
+    if (state === 'upcoming') {
+      timer = setTimeout(tick, Math.min(start - now, 2147483647));
+    } else if (active) {
+      const remaining = deadline - now;
+      const total = Math.ceil(remaining / 1000);
+      const values = [Math.floor(total / 86400), Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60];
+      fields.forEach((node, i) => { node.textContent = String(values[i]).padStart(2, '0'); });
+      timer = setTimeout(tick, Math.min(remaining, remaining % 1000 || 1000));
+    }
   }
+
   tick();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   window.addEventListener('pageshow', tick);
+  if (offer.dataset.saleState === 'active') showChristmasWelcome(dates, offer.dataset.saleStart);
 })();
+
+function showChristmasWelcome(dates, campaign) {
+  const dialog = document.getElementById('christmas-welcome');
+  if (!dialog?.showModal || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (location.hash && location.hash !== '#home')) return;
+
+  const visitKey = 'rei.christmas-welcome.' + campaign;
+  try {
+    if (sessionStorage.getItem(visitKey)) return;
+    sessionStorage.setItem(visitKey, 'seen');
+  } catch {
+    // The welcome still works when storage is unavailable.
+  }
+
+  dialog.querySelector('[data-christmas-dates]').textContent = dates;
+  dialog.showModal();
+  const started = performance.now();
+  const stage = dialog.querySelector('.christmas-stage');
+  let stopGift;
+  let leaving = false;
+  let fallbackEnd = setTimeout(dismiss, 4300);
+
+  function dismiss() {
+    if (leaving || !dialog.open) return;
+    leaving = true;
+    clearTimeout(fallbackEnd);
+    dialog.dataset.leaving = '';
+    setTimeout(() => {
+      stopGift?.();
+      dialog.close();
+    }, 360);
+  }
+
+  dialog.querySelector('.christmas-skip').addEventListener('click', dismiss);
+  dialog.querySelector('.christmas-sale-link').addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    dismiss();
+  });
+
+  import('./christmas-gift.js?v=20261214').then(({ playChristmasGift }) => {
+    if (!leaving && dialog.open && performance.now() - started < 1500) {
+      stopGift = playChristmasGift(stage, dismiss);
+      if (stopGift && !leaving) {
+        clearTimeout(fallbackEnd);
+        fallbackEnd = setTimeout(dismiss, 4600);
+      }
+    }
+  }).catch(() => {
+    // The offer and skip button remain available if the 3D scene cannot load.
+  });
+}
 
 (() => {
   const timeElement = document.getElementById('hero-clock-time');

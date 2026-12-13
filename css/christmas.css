@@ -1,0 +1,204 @@
+html:has(.christmas-welcome[open]) {
+  overflow: hidden;
+}
+
+.christmas-welcome {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  color: #fff4e8;
+  background:
+    radial-gradient(ellipse at 71% 50%, #522137 0%, #2b1427 34%, transparent 65%),
+    #110d1a;
+  opacity: 1;
+  transition: opacity .36s ease;
+}
+
+.christmas-welcome::backdrop {
+  background: #110d1a;
+  transition: background-color .36s ease;
+}
+
+.christmas-welcome[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.christmas-welcome[data-leaving]::backdrop {
+  background-color: transparent;
+}
+
+.christmas-welcome-header {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(24px, env(safe-area-inset-top)) clamp(24px, 5vw, 80px) 0;
+}
+
+.christmas-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #e7d2d8;
+  font: 11px/1.4 'DM Mono', monospace;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.christmas-brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.christmas-skip {
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #fff4e847;
+  border-radius: 999px;
+  color: #fff4e8;
+  background: #fff4e80b;
+  font: 11px 'DM Mono', monospace;
+  cursor: pointer;
+}
+
+.christmas-skip:hover {
+  background: #fff4e81e;
+}
+
+.christmas-welcome-inner {
+  display: grid;
+  width: min(100%, 1280px);
+  min-height: 100svh;
+  margin: auto;
+  padding: 86px clamp(24px, 5vw, 76px) 32px;
+  grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 44px);
+}
+
+.christmas-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.christmas-dates {
+  display: inline-block;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #f4c48460;
+  border-radius: 999px;
+  color: #f4d29e;
+  font: 11px 'DM Mono', monospace;
+  letter-spacing: .025em;
+}
+
+.christmas-copy h2 {
+  margin: 21px 0 27px;
+  font-size: clamp(54px, 7vw, 106px);
+  font-weight: 700;
+  letter-spacing: -.07em;
+  line-height: .91;
+}
+
+.christmas-copy h2 em {
+  color: #ffd496;
+}
+
+.christmas-sale-link {
+  display: inline-flex;
+  min-height: 45px;
+  align-items: center;
+  gap: 13px;
+  color: #fff4e8;
+  border-bottom: 1px solid #ffd49688;
+  font: 12px 'DM Mono', monospace;
+  text-decoration: none;
+}
+
+.christmas-sale-link:hover,
+.christmas-sale-link span {
+  color: #ffd496;
+}
+
+.christmas-skip:focus-visible,
+.christmas-sale-link:focus-visible {
+  outline: 2px solid #ffd496;
+  outline-offset: 5px;
+}
+
+.christmas-stage {
+  position: relative;
+  display: grid;
+  height: clamp(360px, 70svh, 640px);
+  min-width: 0;
+  place-items: center;
+}
+
+.christmas-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.christmas-fallback {
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+  box-shadow: 0 20px 78px #ffb27642;
+  transition: opacity .2s ease;
+}
+
+.christmas-stage[data-model] .christmas-fallback {
+  opacity: 0;
+}
+
+@media (max-width: 700px) {
+  .christmas-welcome {
+    background: radial-gradient(ellipse at 48% 65%, #51233b 0%, transparent 65%), #110d1a;
+  }
+
+  .christmas-welcome-inner {
+    min-height: 0;
+    padding-top: 92px;
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0;
+    text-align: center;
+  }
+
+  .christmas-copy h2 {
+    margin: 15px 0 10px;
+    font-size: clamp(50px, 12vw, 70px);
+  }
+
+  .christmas-copy h2 br { display: none; }
+
+  .christmas-stage {
+    height: clamp(230px, 53svh, 440px);
+    margin-inline: -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-welcome,
+  .christmas-welcome::backdrop,
+  .christmas-fallback {
+    transition: none;
+  }
+}

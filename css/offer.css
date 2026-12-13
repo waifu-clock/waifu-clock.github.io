@@ -51,37 +51,25 @@
   line-height: 1.55;
 }
 
-.offer-pricing {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 13px;
+.offer-eyebrow-label { font: inherit; }
+
+.offer-dates {
+  margin: 0 0 18px;
+  color: var(--pink);
+  font: 12px/1.5 'DM Mono', monospace;
 }
 
-.offer-current {
-  color: var(--ink);
-  font: 600 clamp(37px, 4vw, 52px) 'DM Mono', monospace;
-  letter-spacing: -.08em;
+.offer[data-sale-state="active"] .offer-shell,
+.offer[data-sale-state="upcoming"] .offer-shell {
+  background: linear-gradient(120deg, #2e1628, #191222 64%, #261721);
+  border-color: #ffcc8654;
 }
 
-.offer-original {
-  color: var(--muted);
-  font: 14px 'DM Mono', monospace;
-}
-
-.offer-discount {
-  padding: 7px 10px;
-  color: #29121d;
-  background: var(--pink);
-  font: 10px 'DM Mono', monospace;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
-.offer-saving {
-  margin: 7px 0 22px;
-  color: var(--muted);
-  font-size: 12px;
+.offer[data-sale-state="active"] h2 em,
+.offer[data-sale-state="upcoming"] h2 em,
+.offer[data-sale-state="active"] .offer-dates,
+.offer[data-sale-state="upcoming"] .offer-dates {
+  color: #f5ca93;
 }
 
 .offer-cta {
@@ -103,26 +91,6 @@
   place-items: center;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 40%, #f18ba81c, transparent 58%);
-}
-
-.offer-art-label,
-.offer-art-note {
-  position: absolute;
-  color: #f6f1eb9c;
-  font: 9px 'DM Mono', monospace;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-}
-
-.offer-art-label {
-  top: 10px;
-  left: 4px;
-}
-
-.offer-art-note {
-  right: 4px;
-  bottom: 8px;
-  color: var(--pink);
 }
 
 .offer-art-orbit {
@@ -194,11 +162,6 @@
   font: 10px 'DM Mono', monospace;
 }
 
-.offer-art-price strong {
-  padding: 0 4px;
-  color: var(--pink);
-}
-
 @media (max-width: 760px) {
   #offer {
     scroll-margin-top: 66px;
@@ -219,10 +182,6 @@
 
   .offer-description {
     font-size: 15px;
-  }
-
-  .offer-current {
-    font-size: 39px;
   }
 
   .offer-art {
@@ -259,3 +218,5 @@
 .offer-countdown-grid b { color: var(--ink); font: 500 clamp(18px, 3vw, 27px) 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
 .offer-countdown-grid small, .offer-countdown > small { color: var(--muted); font: 10px 'DM Mono', monospace; }
 .offer-countdown > small { display: block; margin-top: 9px; }
+
+.offer-cta span[data-offer-cta] { font: inherit; }
