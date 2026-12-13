@@ -21,7 +21,8 @@
   z-index: 2;
 }
 
-.feature-hero h1 {
+.feature-hero h1,
+.feature-overview h2 {
   margin: 25px 0 22px;
   font-size: clamp(58px, 7vw, 94px);
 }
@@ -918,7 +919,7 @@
 @media (max-width: 760px) {
   .features-page section.section { padding: 74px 20px; }
   .feature-hero { display: flex; min-height: 0; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 112px !important; }
-  .feature-hero h1 { font-size: clamp(53px, 15vw, 72px); }
+  .feature-hero h1, .feature-overview h2 { font-size: clamp(53px, 15vw, 72px); }
   .feature-lede { font-size: 15px; }
   .feature-actions { gap: 8px; margin-top: 23px; }
   .feature-actions .button { min-width: 0; }
@@ -957,4 +958,82 @@
 @media (prefers-reduced-motion: reduce) {
   .feature-card,
   .feature-card:hover { transition: none; transform: none; }
+}
+
+.feature-hero.feature-overview {
+  padding-top: 56px !important;
+}
+
+.feature-hero-art.tilt-feature-preview {
+  display: flex;
+  width: min(100%, 450px);
+  min-height: 0;
+  margin: 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.tilt-feature-date {
+  align-self: flex-end;
+  padding: 8px 13px;
+  color: var(--ink);
+  background: #17162be8;
+  border: 1px solid #f18ba859;
+  border-radius: 999px;
+  font: 11px/1.4 'DM Mono', monospace;
+  white-space: nowrap;
+}
+
+.tilt-feature-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 16px);
+}
+
+.tilt-feature-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.tilt-feature-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tilt-feature-frame span {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 5px 9px;
+  color: #fff;
+  background: #080916d9;
+  border-radius: 999px;
+  font: 11px 'DM Mono', monospace;
+}
+
+.tilt-feature-preview figcaption {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+#feature-list-title {
+  scroll-margin-top: 88px;
+}
+
+@media (min-width: 761px) and (max-width: 980px) {
+  .features-page .site-header nav { gap: clamp(10px, 1.5vw, 16px); }
+  .features-page .site-header .brand i,
+  .features-page .site-header nav a { white-space: nowrap; }
+}
+
+@media (max-width: 760px) {
+  .feature-hero.tilt-feature { gap: 25px; }
+  .feature-hero.feature-overview { padding-top: 38px !important; }
+  .tilt-feature-frame { border-radius: 13px; }
 }

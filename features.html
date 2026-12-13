@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080916">
-  <meta name="description" content="Explore REI Theme Engine: custom lockscreen clocks, phone-motion effects, live widgets, anime companions, system styling and community designs.">
+  <meta name="description" content="Explore REI Theme Engine, including Tilt Scenes, an editable lockscreen clock creator, live widgets, anime companions, and community designs.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/features.css?v=20261213-tilt-scenes">
   <link rel="stylesheet" href="css/companions.css">
   <link rel="stylesheet" href="css/mobile.css">
   <title>REI Features — Theme Engine</title>
@@ -26,10 +26,41 @@
   </header>
 
   <main id="main">
-    <section class="feature-hero section" aria-labelledby="feature-title">
+    <section class="feature-hero section tilt-feature" id="tilt-scenes" aria-labelledby="tilt-scenes-title">
+      <div class="feature-hero-copy">
+        <p class="eyebrow"><span></span> New in Rei 8.1</p>
+        <h1 id="tilt-scenes-title">Tilt <em>Scenes.</em></h1>
+        <p class="feature-lede">Tilt left or right to change your lock-screen scene. Give your wallpapers layered parallax, clock depth, and subtle glass effects, then save separate Day &amp; Night designs.</p>
+        <div class="feature-facts" aria-label="Tilt Scenes highlights">
+          <div><strong>5</strong><small>anime scene packs</small></div>
+          <div><strong>3</strong><small>depth layers</small></div>
+          <div><strong>12</strong><small>backgrounds per timeline</small></div>
+        </div>
+        <div class="feature-actions">
+          <a class="button primary" href="changelog.html#release-8-1">See what’s new in 8.1 <span aria-hidden="true">↗</span></a>
+          <a class="button text" href="#feature-list-title">Browse all features <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <figure class="feature-hero-art tilt-feature-preview">
+        <time class="tilt-feature-date" datetime="2026-12-13T22:32:06+05:30" title="Rei 8.1 build timestamp">13 Dec 2026 · 10:32 PM IST</time>
+        <div class="tilt-feature-pair">
+          <div class="tilt-feature-frame">
+            <img src="drawable/tilt-scenes/four-seasons-spring.webp" width="720" height="1600" alt="The Four Seasons mountain village in spring with pink blossoms" fetchpriority="high" decoding="async">
+            <span>Spring</span>
+          </div>
+          <div class="tilt-feature-frame">
+            <img src="drawable/tilt-scenes/four-seasons-winter.webp" width="720" height="1600" alt="The same mountain village covered in winter snow" decoding="async">
+            <span>Winter</span>
+          </div>
+        </div>
+        <figcaption>Four Seasons · Artwork by Rei</figcaption>
+      </figure>
+    </section>
+
+    <section class="feature-hero section feature-overview" aria-labelledby="feature-title">
       <div class="feature-hero-copy">
         <p class="eyebrow"><span></span> REI / THE FEATURE SET</p>
-        <h1 id="feature-title">A lockscreen<br>that feels <em>like yours.</em></h1>
+        <h2 id="feature-title">A lockscreen<br>that feels <em>like yours.</em></h2>
         <p class="feature-lede">Make your Android screen personal, useful and alive. Build your own clock, add the details you care about, and give every layer a little motion.</p>
         <div class="feature-actions">
           <a class="button primary" href="https://play.google.com/store/apps/details?id=com.rei.subs" target="_blank" rel="noreferrer">Get Rei Theme Engine <span>↗</span></a>
